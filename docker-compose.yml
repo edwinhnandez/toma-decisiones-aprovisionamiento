@@ -1,0 +1,63 @@
+services:
+  # Base de datos PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: toma-decisiones-postgres
+    environment:
+      POSTGRES_DB: toma_decisiones_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+    networks:
+      - toma-decisiones-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Aplicación Go
+  app:
+    build: .
+    container_name: toma-decisiones-app
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: toma_decisiones_db
+      DB_SSLMODE: disable
+      SERVER_PORT: 8080
+      SERVER_HOST: 0.0.0.0
+      ENVIRONMENT: production
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - toma-decisiones-network
+    restart: unless-stopped
+
+  # Migraciones de base de datos
+  migrate:
+    image: migrate/migrate
+    container_name: toma-decisiones-migrate
+    volumes:
+      - ./migrations:/migrations
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - toma-decisiones-network
+
+volumes:
+  postgres_data:
+
+networks:
+  toma-decisiones-network:
+    driver: bridge

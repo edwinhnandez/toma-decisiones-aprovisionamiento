@@ -1,0 +1,23 @@
+[
+  {
+    "criterio_id": "67a61269-f2ca-4c20-a3f4-6d7daa8a3607",
+    "tipo": "COSTO",
+    "peso": 0.5,
+    "valor": 100.0,
+    "descripcion": "Criterio de costo para evaluación"
+  },
+  {
+    "criterio_id": "53ac5a85-67ca-42ad-a23d-1f0dd658a08a",
+    "tipo": "TIEMPO_ENTREGA",
+    "peso": 0.4,
+    "valor": 90.0,
+    "descripcion": "Criterio de tiempo de entrega"
+  },
+  {
+    "criterio_id": "9a56346b-5a32-4a1e-8295-4e9ddb93693d",
+    "tipo": "CALIDAD",
+    "peso": 0.3,
+    "valor": 88.0,
+    "descripcion": "Criterio de calidad del producto"
+  }
+]

@@ -1,0 +1,58 @@
+# Binarios
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Archivos de test
+*.test
+*.out
+coverage.out
+coverage.html
+
+# Archivos de configuración local
+.env
+config.env
+*.local
+
+# Archivos de IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Archivos de logs
+*.log
+logs/
+
+# Archivos temporales
+tmp/
+temp/
+.tmp/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de Go
+vendor/
+go.work
+go.work.sum
+
+# Archivos de Docker
+.dockerignore
+
+# Archivos de migración de base de datos (opcional, descomenta si no quieres versionar)
+# migrations/
+
+# Archivos de certificados
+*.pem
+*.key
+*.crt
+
+# Archivos de configuración de producción
+config.prod.json
+config.prod.yaml
