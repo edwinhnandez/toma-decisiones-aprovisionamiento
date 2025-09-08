@@ -11,12 +11,16 @@ import (
 
 // TomaDecisionesService maneja la lógica de negocio para toma de decisiones
 type TomaDecisionesService struct {
-	repo *repository.TomaDecisionesRepository
+	repo         *repository.TomaDecisionesRepository
+	eventService *EventService
 }
 
 // NewTomaDecisionesService crea una nueva instancia del servicio
-func NewTomaDecisionesService(repo *repository.TomaDecisionesRepository) *TomaDecisionesService {
-	return &TomaDecisionesService{repo: repo}
+func NewTomaDecisionesService(repo *repository.TomaDecisionesRepository, eventService *EventService) *TomaDecisionesService {
+	return &TomaDecisionesService{
+		repo:         repo,
+		eventService: eventService,
+	}
 }
 
 // CreateDecision crea una nueva decisión de aprovisionamiento
@@ -31,6 +35,14 @@ func (s *TomaDecisionesService) CreateDecision(req *models.TomaDecisionesRequest
 
 	if err := s.repo.Create(decision); err != nil {
 		return nil, fmt.Errorf("error al crear decisión: %w", err)
+	}
+
+	// Enviar evento de creación de decisión
+	if s.eventService != nil {
+		if err := s.eventService.SendDecisionEvent(decision); err != nil {
+			// Log del error pero no fallar la creación de la decisión
+			fmt.Printf("Warning: Error al enviar evento de decisión: %v\n", err)
+		}
 	}
 
 	return decision, nil
@@ -115,10 +127,18 @@ func (s *TomaDecisionesService) ConfirmarDecision(id string) (*models.TomaDecisi
 		return nil, fmt.Errorf("solo se pueden confirmar decisiones en estado PENDIENTE")
 	}
 
+	previousState := decision.Estado
 	decision.ConfirmarDecision()
 
 	if err := s.repo.UpdateEstado(id, decision.Estado); err != nil {
 		return nil, fmt.Errorf("error al confirmar decisión: %w", err)
+	}
+
+	// Enviar evento de cambio de estado
+	if s.eventService != nil {
+		if err := s.eventService.SendDecisionStateChangeEvent(decision, previousState); err != nil {
+			fmt.Printf("Warning: Error al enviar evento de cambio de estado: %v\n", err)
+		}
 	}
 
 	return decision, nil

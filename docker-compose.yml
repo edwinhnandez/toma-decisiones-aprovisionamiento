@@ -34,6 +34,7 @@ services:
       SERVER_PORT: 8080
       SERVER_HOST: 0.0.0.0
       ENVIRONMENT: production
+      EVENT_SERVICE_URL: http://host.docker.internal:8000/eventos
     ports:
       - "8080:8080"
     depends_on:

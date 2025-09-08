@@ -33,7 +33,8 @@ func main() {
 
 	// Inicializar servicios
 	criterioDecisionService := service.NewCriterioDecisionService(criterioDecisionRepo)
-	tomaDecisionesService := service.NewTomaDecisionesService(tomaDecisionesRepo)
+	eventService := service.NewEventService(cfg.EventService.URL)
+	tomaDecisionesService := service.NewTomaDecisionesService(tomaDecisionesRepo, eventService)
 
 	// Configurar rutas
 	appRouter := router.NewRouter(criterioDecisionService, tomaDecisionesService)

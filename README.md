@@ -198,6 +198,42 @@ go run cmd/main.go
 - **DISPONIBILIDAD**: Criterio basado en disponibilidad
 - **CONFIABILIDAD**: Criterio basado en confiabilidad
 
+## Integración con Microservicio de Eventos
+
+El microservicio está integrado con un sistema de eventos que se activa automáticamente cuando se crean o modifican decisiones. Los eventos se envían al endpoint configurado en `EVENT_SERVICE_URL`.
+
+### Configuración de Eventos
+
+```bash
+# Variable de entorno
+EVENT_SERVICE_URL=http://localhost:8000/eventos
+```
+
+### Estructura del Evento Enviado
+
+```json
+{
+  "producto_id": "CL001",
+  "tipo_evento": "DECISIÓN",
+  "fecha_evento": "2025-09-07T18:56:11Z",
+  "descripcion_evento": "Decisión de aprovisionamiento creada - ID: abc-123, Estado: PENDIENTE, Prioridad: ALTA"
+}
+```
+
+### Respuesta Esperada del Servicio de Eventos
+
+```json
+{
+  "mensaje": "Evento recibido y guardado en DynamoDB"
+}
+```
+
+### Eventos Automáticos
+
+- **Creación de decisión**: Se envía automáticamente al crear una decisión
+- **Cambio de estado**: Se envía al confirmar, ejecutar o cambiar el estado de una decisión
+- **Manejo de errores**: Si falla el envío del evento, la operación principal continúa
+
 ## Ejemplos de Uso
 
 ### Crear un Criterio de Decisión

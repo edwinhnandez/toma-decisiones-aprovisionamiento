@@ -10,9 +10,10 @@ import (
 
 // Config contiene toda la configuración de la aplicación
 type Config struct {
-	Database DatabaseConfig
-	Server   ServerConfig
-	Env      string
+	Database     DatabaseConfig
+	Server       ServerConfig
+	EventService EventServiceConfig
+	Env          string
 }
 
 // DatabaseConfig contiene la configuración de la base de datos
@@ -29,6 +30,11 @@ type DatabaseConfig struct {
 type ServerConfig struct {
 	Host string
 	Port int
+}
+
+// EventServiceConfig contiene la configuración del servicio de eventos
+type EventServiceConfig struct {
+	URL string
 }
 
 // Load carga la configuración desde variables de entorno
@@ -51,6 +57,9 @@ func Load() (*Config, error) {
 		Server: ServerConfig{
 			Host: getEnv("SERVER_HOST", "0.0.0.0"),
 			Port: getEnvAsInt("SERVER_PORT", 8080),
+		},
+		EventService: EventServiceConfig{
+			URL: getEnv("EVENT_SERVICE_URL", "http://localhost:8000/eventos"),
 		},
 		Env: getEnv("ENVIRONMENT", "development"),
 	}
